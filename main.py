@@ -19,6 +19,10 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from enum import Enum
 from models import *
+from pathlib import Path
+from io import BytesIO
+from PIL import Image
+from fastapi.responses import FileResponse
 
 load_dotenv()
 
@@ -28,6 +32,44 @@ ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv('ACCESS_TOKEN_EXPIRE_MINUTES'))
 ORGIN = os.getenv('ORGIN')
 USERNAME = os.getenv('DEFAULT_USERNAME')
 PASSWORD = os.getenv('DEFAULT_PASSWORD')
+
+
+# ///////////////////////////////REMOVE///////////////////////////////////////
+
+# DEVICE FILE STORAGE CONFIGURATION
+
+BASE_DIR = Path(__file__).resolve().parent
+
+UPLOAD_DIRECTORY = Path(
+    os.getenv(
+        "DEVICE_UPLOAD_DIRECTORY",
+        "uploads/devices"
+    )
+)
+
+if not UPLOAD_DIRECTORY.is_absolute():
+    UPLOAD_DIRECTORY = BASE_DIR / UPLOAD_DIRECTORY
+
+UPLOAD_DIRECTORY = UPLOAD_DIRECTORY.resolve()
+
+UPLOAD_DIRECTORY.mkdir(
+    parents=True,
+    exist_ok=True
+)
+
+MAX_DEVICE_FILES = 3
+
+MAX_FILE_SIZE = 10 * 1024 * 1024
+
+ALLOWED_FILE_TYPES = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".pdf": "application/pdf"
+}
+
+# ///////////////////////////////REMOVE///////////////////////////////////////
 
 def get_db():
     db = SessionLocal()
@@ -590,6 +632,15 @@ def default_locations():
             )
             db.add(location_32)
 
+            location_33 = Locations(
+                location_id = 33,
+                location_name = "ALMD",
+                parish_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(location_32)
+
             db.commit()
 
             logging.info("Default locations added.")
@@ -951,6 +1002,296 @@ def default_branches():
     finally:
         db.close()
 
+# This function creates default units in the database
+def default_units():
+
+    db: Session = SessionLocal()
+
+    try:
+
+        default_units = db.query(Units).first()
+
+        if not default_units:
+            logging.info("Creating default units ...")
+
+            # VSD Head Office - Hope Road
+            unit_1 = Units(
+                unit_id = 1,
+                unit_name = "Admin",
+                location_id = 3,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_1)
+
+            unit_2 = Units(
+                unit_id = 2,
+                unit_name = "Permits",
+                location_id = 3,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_2)
+
+            unit_3 = Units(
+                unit_id = 3,
+                unit_name = "Accounts",
+                location_id = 3,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_3)
+
+            unit_4 = Units(
+                unit_id = 4,
+                unit_name = "VEPHFS",
+                location_id = 3,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_4)
+
+            unit_5 = Units(
+                unit_id = 5,
+                unit_name = "Residue & Bacterial Lab",
+                location_id = 3,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_5)
+
+            unit_6 = Units(
+                unit_id = 6,
+                unit_name = "Bio-Chem Lab",
+                location_id = 3,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_6)
+
+            # ALMD Eastern - Hope Road
+            unit_7 = Units(
+                unit_id = 7,
+                unit_name = "Admin",
+                location_id = 5,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_7)
+
+            unit_8 = Units(
+                unit_id = 8,
+                unit_name = "Accounts",
+                location_id = 5,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_8)
+
+            unit_9 = Units(
+                unit_id = 9,
+                unit_name = "Mapping Unit",
+                location_id = 5,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_9)
+
+            unit_10 = Units(
+                unit_id = 10,
+                unit_name = "Planning Unit",
+                location_id = 5,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_10)
+
+            unit_11 = Units(
+                unit_id = 11,
+                unit_name = "Soil Lab",
+                location_id = 5,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_11)
+
+            # Bodles R&D Station - Old Harbour
+            unit_12 = Units(
+                unit_id = 12,
+                unit_name = "Apiculture",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_12)
+
+            unit_13 = Units(
+                unit_id = 13,
+                unit_name = "Crop Research",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_13)
+
+            unit_14 = Units(
+                unit_id = 14,
+                unit_name = "Projects",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_14)
+
+            unit_15 = Units(
+                unit_id = 15,
+                unit_name = "Dairy",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_15)
+
+            unit_16 = Units(
+                unit_id = 16,
+                unit_name = "PQ",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_16)
+
+            unit_17 = Units(
+                unit_id = 17,
+                unit_name = "Customer Service",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_17)
+
+            unit_18 = Units(
+                unit_id = 18,
+                unit_name = "Nematology",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_18)
+
+            unit_19 = Units(
+                unit_id = 19,
+                unit_name = "Entomology",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_19)
+
+            unit_20 = Units(
+                unit_id = 20,
+                unit_name = "Station Management",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_20)
+
+            unit_21 = Units(
+                unit_id = 21,
+                unit_name = "Livestock",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_21)
+
+            unit_22 = Units(
+                unit_id = 22,
+                unit_name = "Plant Protection & Pathology",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_22)
+
+            unit_23 = Units(
+                unit_id = 23,
+                unit_name = "Admin",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_23)
+
+            unit_24 = Units(
+                unit_id = 24,
+                unit_name = "Library",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_24)
+
+            unit_25 = Units(
+                unit_id = 25,
+                unit_name = "Accounts",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_25)
+
+            unit_26 = Units(
+                unit_id = 26,
+                unit_name = "HR",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_26)
+
+            unit_27 = Units(
+                unit_id = 27,
+                unit_name = "PEQ",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_27)
+
+            unit_28 = Units(
+                unit_id = 28,
+                unit_name = "Principal Research Director's Office",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_28)
+
+            unit_29 = Units(
+                unit_id = 29,
+                unit_name = "Nutritions Lab",
+                location_id = 9,
+                added_by = None,
+                date_added = date(2026, 11, 2),
+            )
+            db.add(unit_29)
+
+            db.commit()
+
+            logging.info("Default units added.")
+
+        else:
+            logging.info("Units already exist.")
+
+    except Exception as e:
+        logging.error(f"Error in creating default units: {str(e)}")
+        db.rollback()
+
+    finally:
+        db.close()
+
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 origins = [ ORGIN ]
@@ -966,6 +1307,7 @@ async def lifespan(application: FastAPI):
     default_location_types()
     default_divisions()
     default_branches()
+    default_units()
 
     yield
     logging.info("Application shutting down")
@@ -1207,6 +1549,7 @@ def add_device_view(device: DeviceRequest, current_user: user_dependency, db: Se
             ltype_id = device.ltype_id,
             division_id = device.division_id,
             location_id = device.location_id,
+            unit_id = device.unit_id,
             branch_id = device.branch_id,
             workbench_id = device.workbench_id,
             added_by = current_user.firstname + " " + current_user.lastname,
@@ -1263,7 +1606,11 @@ def add_laptop_view(laptop: LaptopRequest, current_user: user_dependency, db: Se
 
         db.commit()
         db.refresh(laptop_section)
-        return {"message": "Laptop Has Been Added"}
+
+        return {
+            "message": "Laptop Has Been Added",
+            "devices_id": device_section.devices_id
+        }
         
     except HTTPException:
         db.rollback()
@@ -1325,7 +1672,11 @@ async def add_desktop_view(desktop: DesktopRequest, current_user: user_dependenc
 
         db.commit()
         db.refresh(desktop_section)
-        return {"message": "Desktop Has Been Added"}
+
+        return {
+            "message": "Desktop Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -1392,7 +1743,11 @@ def add_server_view(server: ServerRequest, current_user: user_dependency, db: Se
 
         db.commit()
         db.refresh(server_section)
-        return {"message": "Server Has Been Added"}
+
+        return {
+            "message": "Server Has Been Added",
+            "devices_id": device_section.devices_id
+        }
         
     except HTTPException:
         db.rollback()
@@ -1481,7 +1836,12 @@ def add_tablet_view(data: AddTabletRequest, current_user: user_dependency, db: S
 
         db.commit()
         db.refresh(tablet_section)
-        return {"message": "Tablet Has Been Added"}
+
+
+        return {
+            "message": "Tablet Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -1527,7 +1887,11 @@ def add_mouse_keyboard_view(mouse_keyboard: MouseKeyboardRequest, current_user: 
 
         db.commit()
         db.refresh(mouse_keyboard_section)
-        return {"message": "Mouse/Keyboard Has Been Added"}
+
+        return {
+            "message": "Mouse/Keyboard Has Been Added",
+            "devices_id": device_section.devices_id
+        }
     
     except HTTPException:
         db.rollback()
@@ -1576,7 +1940,11 @@ def add_scanner_view(scanner: ScannerRequest, current_user: user_dependency, db:
 
         db.commit()
         db.refresh(scanner_section)
-        return {"message": "Scanner Has Been Added"}
+
+        return {
+            "message": "Scanner Has Been Added",
+            "devices_id": device_section.devices_id
+        }
     
     except HTTPException:
         db.rollback()
@@ -1624,7 +1992,11 @@ def add_surge_protector_view(surge_protector: SurgeProtectorRequest, current_use
 
         db.commit()
         db.refresh(surge_protector_section)
-        return {"message": "Surge Protector Has Been Added"}
+
+        return {
+            "message": "Surge Protector Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -1672,7 +2044,11 @@ def add_ups_view(ups: UPSRequest, current_user: user_dependency, db: Session=Dep
 
         db.commit()
         db.refresh(ups_section)
-        return {"message": "UPS Has Been Added"}
+
+        return {
+            "message": "UPS Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -1722,7 +2098,12 @@ def add_speaker_view(speaker: SpeakerRequest, current_user: user_dependency, db:
 
         db.commit()
         db.refresh(speaker_section)
-        return {"message": "Speaker Has Been Added"}
+
+
+        return {
+            "message": "Speaker Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -1760,7 +2141,10 @@ def add_webcam_view(webcam: DeviceRequest, current_user: user_dependency, db: Se
             db.add(comment_section)
 
         db.commit()
-        return {"message": "Webcam Has Been Added"}
+        return {
+            "message": "Webcam Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -1808,7 +2192,10 @@ def add_other_equipment_view(other_equipment: OtherEquipmentRequest, current_use
 
         db.commit()
         db.refresh(other_equipment_section)
-        return {"message": "Other Equipment Has Been Added"}
+        return {
+            "message": "Other Equipment Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -1857,7 +2244,11 @@ def add_printer_view(printer: PrinterRequest, current_user: user_dependency, db:
 
         db.commit()
         db.refresh(printer_section)
-        return {"message": "Printer Has Been Added"}
+
+        return {
+            "message": "Printer Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -1896,7 +2287,11 @@ def add_projector_view(projector: DeviceRequest, current_user: user_dependency, 
             db.add(comment_section)
 
         db.commit()
-        return {"message": "Projector Has Been Added"}
+
+        return {
+            "message": "Projector Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -1947,7 +2342,11 @@ def add_crav_equipment_view(crav_equipment: CRAVEquipmentRequest, current_user: 
 
         db.commit()
         db.refresh(crav_section)
-        return {"message": "CRAV Has Been Added"}
+
+        return {
+            "message": "Conference Room AV Equipment Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -2003,7 +2402,11 @@ def add_network_switch_view(network_switch: NetworkSwitchRequest, current_user: 
 
         db.commit()
         db.refresh(network_switch_section)
-        return {"message": "Network Switch Has Been Added"}
+
+        return {
+            "message": "Network Switch Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -2036,7 +2439,6 @@ def add_monitor_view(monitor: MonitorRequest, current_user: user_dependency, db:
             manufactured_date = monitor.manufactured_date,
             monitor_size = monitor.monitor_size,
             monitor_type_id = monitor.monitor_type_id,
-            monitor_function_id = monitor.monitor_function_id,
 
             devices_id = device_section.devices_id,
         )
@@ -2056,7 +2458,11 @@ def add_monitor_view(monitor: MonitorRequest, current_user: user_dependency, db:
 
         db.commit()
         db.refresh(monitor_section)
-        return {"message": "Monitor Has Been Added"}
+
+        return {
+            "message": "Monitor Has Been Added",
+            "devices_id": device_section.devices_id
+        }
 
     except HTTPException:
         db.rollback()
@@ -2073,6 +2479,198 @@ def add_monitor_view(monitor: MonitorRequest, current_user: user_dependency, db:
                 "error": str(e)
             }
         )
+
+
+def validate_device_file(file: UploadFile):
+
+    extension = Path(file.filename or "").suffix.lower()
+
+    if extension not in ALLOWED_FILE_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Only JPG, JPEG, PNG, WEBP and PDF files are allowed."
+        )
+
+    file_content = file.file.read(MAX_FILE_SIZE + 1)
+
+    if not file_content:
+        raise HTTPException(
+            status_code=400,
+            detail="Empty files are not allowed."
+        )
+
+    if len(file_content) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=400,
+            detail=f"{file.filename} exceeds the 10 MB file size limit."
+        )
+
+    if extension == ".pdf":
+
+        if not file_content.startswith(b"%PDF-"):
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid PDF file."
+            )
+
+    else:
+
+        expected_formats = {
+            ".jpg": "JPEG",
+            ".jpeg": "JPEG",
+            ".png": "PNG",
+            ".webp": "WEBP"
+        }
+
+        try:
+
+            with Image.open(BytesIO(file_content)) as image:
+
+                if image.format != expected_formats[extension]:
+                    raise ValueError("Incorrect image format")
+
+                image.verify()
+
+        except Exception:
+
+            raise HTTPException(
+                status_code=400,
+                detail=f"{file.filename} is not a valid image."
+            )
+
+    return extension, file_content
+
+@app.post('/upload-device-files/')
+def upload_device_files_view(
+    current_user: user_dependency,
+    devices_id: int,
+    files: List[UploadFile] = File(...),
+    db: Session = Depends(get_db)
+):
+
+    if current_user.role_id not in [1, 2, 3]:
+        raise HTTPException(
+            status_code=403,
+            detail="You are not authorized to upload files."
+        )
+
+    device = (
+        db.query(Devices)
+        .filter(Devices.devices_id == devices_id)
+        .with_for_update()
+        .first()
+    )
+
+    if not device:
+        raise HTTPException(
+            status_code=404,
+            detail="Device Not Found"
+        )
+
+    existing_files = (
+        db.query(DeviceFiles)
+        .filter(DeviceFiles.devices_id == devices_id)
+        .count()
+    )
+
+    if existing_files + len(files) > MAX_DEVICE_FILES:
+
+        raise HTTPException(
+            status_code=400,
+            detail="A device can only have a maximum of 3 attachments."
+        )
+
+    saved_paths = []
+    uploaded_files = []
+
+    try:
+
+        device_directory = UPLOAD_DIRECTORY / str(devices_id)
+
+        device_directory.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        for file in files:
+
+            extension, file_content = validate_device_file(file)
+
+            # Generate a unique filename
+            unique_filename = f"{uuid.uuid4().hex}{extension}"
+
+            # Physical location of the file
+            absolute_file_path = device_directory / unique_filename
+
+            # Relative path stored in PostgreSQL
+            relative_file_path = (
+                absolute_file_path
+                .relative_to(UPLOAD_DIRECTORY)
+                .as_posix()
+            )
+
+            # Save the actual file to the computer
+            saved_paths.append(absolute_file_path)
+
+            with open(absolute_file_path, "xb") as destination:
+
+                destination.write(file_content)
+
+            # Save file information to PostgreSQL
+            device_file = DeviceFiles(
+                devices_id=devices_id,
+                file_name=Path(
+                    file.filename.replace("\\", "/")
+                ).name[:255],
+                file_path=relative_file_path,
+                uploaded_at=datetime.utcnow()
+            )
+
+            db.add(device_file)
+            db.flush()
+
+            uploaded_files.append({
+                "file_id": device_file.file_id,
+                "file_name": device_file.file_name,
+                "file_path": device_file.file_path
+            })
+
+        db.commit()
+
+        return {
+            "message": "Device files uploaded successfully",
+            "files": uploaded_files
+        }
+
+    except HTTPException:
+
+        db.rollback()
+
+        for path in saved_paths:
+            path.unlink(missing_ok=True)
+
+        raise
+
+    except Exception:
+
+        db.rollback()
+
+        for path in saved_paths:
+            path.unlink(missing_ok=True)
+
+        logging.exception("Error uploading device files")
+
+        raise HTTPException(
+            status_code=500,
+            detail="An error occurred while uploading device files."
+        )
+
+    finally:
+
+        for file in files:
+            file.file.close()
+
+
 
 @app.post("/add-client/", status_code=status.HTTP_201_CREATED)
 async def add_client_view(client_model: CreateClientRequest, current_user: user_dependency, db: Session=Depends(get_db)):
@@ -2380,6 +2978,194 @@ def add_processor_type_view(processor_type: ProcessorTypeCreate, current_user: u
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
 
+@app.post('/add-location/')
+def add_location_view(
+    location: LocationRequest,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    location_name = location.location_name.strip()
+
+    if not location_name:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Please Enter a Location Name"}
+        )
+
+    parish = db.query(Parishes).filter(
+        Parishes.parish_id == location.parish_id
+    ).first()
+
+    if parish is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"message": "Parish Not Found"}
+        )
+
+    locationExists = db.query(Locations).filter(
+        Locations.location_name == location_name,
+        Locations.parish_id == location.parish_id
+    ).first()
+
+    if locationExists:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "This Location Is Already In The System"}
+        )
+
+    new_location = Locations(
+        location_name=location_name,
+        parish_id=location.parish_id,
+        added_by=current_user.firstname + " " + current_user.lastname,
+        date_added=datetime.now(timezone.utc).date()
+    )
+
+    db.add(new_location)
+    db.commit()
+    db.refresh(new_location)
+
+    return {
+        "message": "Location Successfully Added"
+    }
+
+@app.post('/add-division/')
+def add_division_view(
+    division: DivisionRequest,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    division_name = division.division_name.strip()
+
+    if not division_name:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Please Enter a Division Name"}
+        )
+
+    divisionExists = db.query(Divisions).filter(
+        Divisions.division_name == division_name
+    ).first()
+
+    if divisionExists:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "This Division Is Already In The System"}
+        )
+
+    new_division = Divisions(
+        division_name=division_name,
+        added_by=current_user.firstname + " " + current_user.lastname,
+        date_added=datetime.now(timezone.utc).date()
+    )
+
+    db.add(new_division)
+    db.commit()
+    db.refresh(new_division)
+
+    return {
+        "message": "Division Successfully Added"
+    }
+
+@app.post('/add-unit/')
+def add_unit_view(
+    unit: UnitRequest,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    unit_name = unit.unit_name.strip()
+
+    if not unit_name:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Please Enter a Unit Name"}
+        )
+
+    location = db.query(Locations).filter(
+        Locations.location_id == unit.location_id
+    ).first()
+
+    if location is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"message": "Location Not Found"}
+        )
+
+    unitExists = db.query(Units).filter(
+        Units.unit_name == unit_name,
+        Units.location_id == unit.location_id
+    ).first()
+
+    if unitExists:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "This Unit Already Exists At This Location"}
+        )
+
+    new_unit = Units(
+        unit_name=unit_name,
+        location_id=unit.location_id,
+        added_by=current_user.firstname + " " + current_user.lastname,
+        date_added=datetime.now(timezone.utc).date()
+    )
+
+    db.add(new_unit)
+    db.commit()
+    db.refresh(new_unit)
+
+    return {
+        "message": "Unit Successfully Added"
+    }
+
+@app.post('/add-branch/')
+def add_branch_view(
+    branch: BranchRequest,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    branch_name = branch.branch_name.strip()
+
+    if not branch_name:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Please Enter a Branch Name"}
+        )
+
+    division = db.query(Divisions).filter(
+        Divisions.division_id == branch.division_id
+    ).first()
+
+    if division is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"message": "Division Not Found"}
+        )
+
+    branchExists = db.query(Branches).filter(
+        Branches.branch_name == branch_name,
+        Branches.division_id == branch.division_id
+    ).first()
+
+    if branchExists:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "This Branch Already Exists In This Division"}
+        )
+
+    new_branch = Branches(
+        branch_name=branch_name,
+        division_id=branch.division_id,
+        added_by=current_user.firstname + " " + current_user.lastname,
+        date_added=datetime.now(timezone.utc).date()
+    )
+
+    db.add(new_branch)
+    db.commit()
+    db.refresh(new_branch)
+
+    return {
+        "message": "Branch Successfully Added"
+    }
+
 ######################### SECTION FOR GETTING INFORMATION #######################################
 @app.get('/get-items/')
 def get_items_view(
@@ -2490,6 +3276,7 @@ def get_items_view(
             "verification": device.verification,
             "pending_delete": device.pending_delete,
             "pending_delete_by": device.pending_delete_by,
+            "workbench_id": device.workbench_id,
         }
         result_list.append(item)
         print(item)
@@ -2561,6 +3348,7 @@ def get__unassigned_items_view(
             "division_name": division_name,
             "client_id": device.client_id,
             "client_name": client_name, 
+            "workbench_id": device.workbench_id, 
         }
         result_list.append(item)
 
@@ -2647,6 +3435,7 @@ def get_items_view(
             "division_name": division_name,
             "client_id": device.client_id,
             "client_name": client_name, 
+            "workbench_id": device.workbench_id, 
         }
         result_list.append(item)
 
@@ -2993,7 +3782,6 @@ def get_item_sn_view(serial_number: str, category: str, db: Session=Depends(get_
             "supplier_name": device.supplier_name,
             "device_cost": device.device_cost,
             "workbench_id": device.workbench_id,
-            "workbench_name": workbench_name if workbench_name else None,
             "verification": device.verification,
             "verified_by": device.verified_by,
             "pending_delete": device.pending_delete,
@@ -3171,7 +3959,27 @@ def get_item_sn_view(serial_number: str, category: str, db: Session=Depends(get_
     else:
         return {"message": "Category not supported"}
 
+@app.get('/get-serial-numbers/')
+def get_serial_numbers(
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    try:
+        serial_numbers = db.query(Devices.serial_number).distinct().order_by(
+            Devices.serial_number
+        ).all()
 
+        return [item.serial_number for item in serial_numbers]
+
+    except Exception as e:
+        print(f"Error retrieving serial numbers: {e}")
+
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "message": "Failed to retrieve serial numbers"
+            }
+        )
 
 @app.get('/get-clients/')
 def get_client_view(current_user: user_dependency, name: Optional[str] = None, db: Session=Depends(get_db)):
@@ -3186,13 +3994,15 @@ def get_client_view(current_user: user_dependency, name: Optional[str] = None, d
             Locations.location_name,
             LocationTypes.ltype_name,
             Divisions.division_name,
-            Branches.branch_name
+            Branches.branch_name,
+            Units.unit_name
         )
         .outerjoin(Parishes, Clients.parish_id == Parishes.parish_id)
         .outerjoin(Locations, Clients.location_id == Locations.location_id)
         .outerjoin(LocationTypes, Clients.ltype_id == LocationTypes.ltype_id)
         .outerjoin(Divisions, Clients.division_id == Divisions.division_id)
         .outerjoin(Branches, Clients.branch_id == Branches.branch_id)
+        .outerjoin(Units, Clients.unit_id == Units.unit_id)
     )
 
     if name:
@@ -3226,7 +4036,9 @@ def get_client_view(current_user: user_dependency, name: Optional[str] = None, d
             "division_id": client.division_id,
             "division_name": row.division_name,
             "branch_id": client.branch_id,
-            "branch_name": row.branch_name
+            "branch_name": row.branch_name,
+            "unit_id": client.unit_id,
+            "unit_name": row.unit_name
         }
 
         result_list.append(client_data)
@@ -3243,6 +4055,28 @@ def get_client_view(current_user: user_dependency, firstname: str, lastname: str
         return True
     else:
         return False
+
+@app.get('/get-client-by-email/')
+def get_client_by_email_view(
+    email: str,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    client = (
+        db.query(Clients)
+        .filter(Clients.email == email.strip())
+        .first()
+    )
+
+    if client is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "message": "Client Not Found"
+            }
+        )
+
+    return client
 
 @app.get('/get-roles/')
 def get_roles_view(current_user: user_dependency, db: Session=Depends(get_db)):
@@ -3560,7 +4394,7 @@ def get_divisions_view(current_user: user_dependency, db: Session=Depends(get_db
     return db.query(Divisions).all()
 
 @app.get('/get-branches/')
-def get_divisions_view(current_user: user_dependency, db: Session=Depends(get_db)):
+def get_branches_view(current_user: user_dependency, db: Session=Depends(get_db)):
     return db.query(Branches).all()
 
 @app.get('/get-locations/')
@@ -3593,7 +4427,7 @@ def get_parish_locations_view(current_user: user_dependency, db: Session=Depends
     return locations
 
 @app.get('/get-division-branches/')
-def get_parish_locations_view(current_user: user_dependency, db: Session=Depends(get_db), division_id: Optional[int] = None):
+def get_division_branches_view(current_user: user_dependency, db: Session=Depends(get_db), division_id: Optional[int] = None):
 
     if division_id:
         branches = (
@@ -3647,7 +4481,7 @@ def get_location_parish_view(current_user: user_dependency, db: Session=Depends(
     return parish
 
 @app.get('/get-location-division/')
-def get_location_parish_view(current_user: user_dependency, db: Session=Depends(get_db), location_id: Optional[int] = None):
+def get_location_division_view(current_user: user_dependency, db: Session=Depends(get_db), location_id: Optional[int] = None):
     
     if location_id:
         divisions = (
@@ -3663,6 +4497,29 @@ def get_location_parish_view(current_user: user_dependency, db: Session=Depends(
         )
     
     return divisions
+
+@app.get('/get-units/')
+def get_units_view(current_user: user_dependency, db: Session=Depends(get_db)):
+    return db.query(Units).all()
+
+@app.get('/get-location-units/')
+def get_location_units_view(current_user: user_dependency, db: Session=Depends(get_db), location_id: Optional[int] = None):
+
+    if location_id:
+        units = (
+            db.query(Units)
+            .join(Locations, Locations.location_id == Units.location_id)
+            .filter(Locations.location_id == location_id)
+            .all()
+        )
+    else:
+        units = (
+            db.query(Units).all()
+        )
+
+    return units
+
+
 
 @app.get('/get-comments/')
 def get_comments_view(current_user: user_dependency, devices_id: int, db: Session=Depends(get_db)):
@@ -3999,107 +4856,462 @@ def delete_comments_view(current_user: user_dependency, id: int, db: Session=Dep
         return {"message": "Comment has been deleted"}
 
 
+@app.delete('/delete-location/')
+def delete_location_view(
+    location_name: str,
+    parish_id: int,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    location = db.query(Locations).filter(
+        Locations.location_name == location_name.strip(),
+        Locations.parish_id == parish_id
+    ).first()
 
+    if location is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"message": "This Location Is Not In The System"}
+        )
+
+    # Check whether the location contains units
+    unitsExist = db.query(Units).filter(
+        Units.location_id == location.location_id
+    ).first()
+
+    # Check whether devices belong to the location
+    devicesExist = db.query(Devices).filter(
+        Devices.location_id == location.location_id
+    ).first()
+
+    # Check whether clients belong to the location
+    clientsExist = db.query(Clients).filter(
+        Clients.location_id == location.location_id
+    ).first()
+
+    if unitsExist or devicesExist or clientsExist:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Cannot Delete Location Because It Is Currently In Use"
+            }
+        )
+
+    try:
+        db.delete(location)
+        db.commit()
+
+        return {
+            "message": "Location Has Been Deleted"
+        }
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Location Is Referenced By Another Record"
+            }
+        )
+
+@app.delete('/delete-division/')
+def delete_division_view(
+    division_name: str,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    division = db.query(Divisions).filter(
+        Divisions.division_name == division_name.strip()
+    ).first()
+
+    if division is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"message": "This Division Is Not In The System"}
+        )
+
+    branchesExist = db.query(Branches).filter(
+        Branches.division_id == division.division_id
+    ).first()
+
+    devicesExist = db.query(Devices).filter(
+        Devices.division_id == division.division_id
+    ).first()
+
+    clientsExist = db.query(Clients).filter(
+        Clients.division_id == division.division_id
+    ).first()
+
+    if branchesExist or devicesExist or clientsExist:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Cannot Delete Division Because It Is Currently In Use"
+            }
+        )
+
+    try:
+        db.delete(division)
+        db.commit()
+
+        return {
+            "message": "Division Has Been Deleted"
+        }
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Division Is Referenced By Another Record"
+            }
+        )
+
+@app.delete('/delete-unit/')
+def delete_unit_view(
+    unit_name: str,
+    location_id: int,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    unit = db.query(Units).filter(
+        Units.unit_name == unit_name.strip(),
+        Units.location_id == location_id
+    ).first()
+
+    if unit is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"message": "This Unit Does Not Exist At This Location"}
+        )
+
+    devicesExist = db.query(Devices).filter(
+        Devices.unit_id == unit.unit_id
+    ).first()
+
+    clientsExist = db.query(Clients).filter(
+        Clients.unit_id == unit.unit_id
+    ).first()
+
+    if devicesExist or clientsExist:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Cannot Delete Unit Because It Is Currently In Use"
+            }
+        )
+
+    try:
+        db.delete(unit)
+        db.commit()
+
+        return {
+            "message": "Unit Has Been Deleted"
+        }
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Unit Is Referenced By Another Record"
+            }
+        )
+
+@app.delete('/delete-branch/')
+def delete_branch_view(
+    branch_name: str,
+    division_id: int,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    branch = db.query(Branches).filter(
+        Branches.branch_name == branch_name.strip(),
+        Branches.division_id == division_id
+    ).first()
+
+    if branch is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"message": "This Branch Does Not Exist In This Division"}
+        )
+
+    devicesExist = db.query(Devices).filter(
+        Devices.branch_id == branch.branch_id
+    ).first()
+
+    clientsExist = db.query(Clients).filter(
+        Clients.branch_id == branch.branch_id
+    ).first()
+
+    if devicesExist or clientsExist:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Cannot Delete Branch Because It Is Currently In Use"
+            }
+        )
+
+    try:
+        db.delete(branch)
+        db.commit()
+
+        return {
+            "message": "Branch Has Been Deleted"
+        }
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Branch Is Referenced By Another Record"
+            }
+        )
 
 
 
 ######################### SECTION FOR OTHER INFORMATION #######################################
 @app.put('/assign-device/')
-def assign_device_view(current_user: user_dependency, device_sn: str, client_id: int, db: Session=Depends(get_db)):
-    device = db.query(Devices).filter(Devices.serial_number == device_sn).first()
-    client = db.query(Clients).filter(Clients.client_id == client_id).first()
+def assign_device_view(current_user: user_dependency, device_sn: list[str], client_id: int, workbench: bool = False, db: Session=Depends(get_db)):
+    print("Hello World")
+    print(device_sn)
+    
 
-    if client:
-        if device:
-            device.client_id = client_id
-            device.deployment_date = datetime.now().strftime("%Y-%m-%d")
-            device.status_id = 6
-            device.deployed_by = current_user.firstname + " " + current_user.lastname,
-            device.last_updated_by = current_user.firstname + " " + current_user.lastname,
-            device.last_updated_date = datetime.now().strftime("%Y-%m-%d")
-            
+    try:
+        if not device_sn:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "message": "No devices were provided"
+                }
+            )
 
-            db.commit()
-            db.refresh(device)
-            return {"message": "Device assigned successfully", "item_id": device.devices_id, "client": client_id}
-        
-        else:
+        device_sn = list(dict.fromkeys(device_sn))
+
+        client = db.query(Clients).filter(Clients.client_id == client_id).first()
+        if not client:
             raise HTTPException(
                 status_code=404,
-                detail="Device not found"
+                detail={
+                    "message": "Client Not Found"
+                }
             )
-    else:
+
+        workbench_section = None
+        assigned_serial_numbers = set()
+
+        if workbench == True:
+            workbench_section = Workbenches(
+                client_id = client_id,
+                date_created = datetime.now().strftime("%Y-%m-%d"),
+                added_by = current_user.firstname + " " + current_user.lastname,
+                deployment_date = datetime.now().strftime("%Y-%m-%d"),
+                deployed_by = current_user.firstname + " " + current_user.lastname,
+                last_updated_by = current_user.firstname + " " + current_user.lastname,
+                last_updated_date = datetime.now().strftime("%Y-%m-%d")
+            )
+
+            db.add(workbench_section)
+            db.flush()
+
+            for serial_number in device_sn:
+                device = db.query(Devices).filter(Devices.serial_number == serial_number).first()
+                if device is None:
+                    raise HTTPException(
+                        status_code=404,
+                        detail={
+                            "message": f"Device {serial_number} was not found"
+                        }
+                    )
+
+                if device.workbench_id is not None:
+                    raise HTTPException(
+                        status_code=409,
+                        detail={
+                            "message": "One or more of your devices is already in a workbench"
+                        }
+                    )
+                
+                else:
+                    device.client_id = client_id
+                    device.deployment_date = datetime.now().strftime("%Y-%m-%d")
+                    device.status_id = 6
+                    device.deployed_by = current_user.firstname + " " + current_user.lastname
+                    device.last_updated_by = current_user.firstname + " " + current_user.lastname
+                    device.last_updated_date = datetime.now().strftime("%Y-%m-%d")
+    
+                    device.workbench_id = workbench_section.workbench_id
+
+                    assigned_serial_numbers.add(device.serial_number)
+
+
+        else:
+            for serial_number in device_sn:
+                device = db.query(Devices).filter(Devices.serial_number == serial_number).first()
+
+                if device == None:
+                    raise HTTPException(
+                        status_code=404,
+                        detail={
+                            "message": "Device Not Found"
+                        }
+                    )
+
+                if device.workbench_id is not None:
+                    device_workbench = db.query(Devices).filter(Devices.workbench_id == device.workbench_id).all()
+                    owner_workbench = db.query(Workbenches).filter(Workbenches.workbench_id == device.workbench_id).first()
+
+                    if owner_workbench is None:
+                        raise HTTPException(
+                            status_code=404,
+                            detail={
+                                "message": "Workbench Not Found"
+                            }
+                        )
+                    
+                    for item in device_workbench:
+
+                        item.client_id = client_id
+                        item.deployment_date = datetime.now().strftime("%Y-%m-%d")
+                        item.status_id = 6
+                        item.deployed_by = current_user.firstname + " " + current_user.lastname
+                        item.last_updated_by = current_user.firstname + " " + current_user.lastname
+                        item.last_updated_date = datetime.now().strftime("%Y-%m-%d")
+
+                        assigned_serial_numbers.add(item.serial_number)
+
+                    owner_workbench.client_id = client_id
+                    owner_workbench.deployment_date = datetime.now().strftime("%Y-%m-%d")
+                    owner_workbench.deployed_by = current_user.firstname + " " + current_user.lastname
+                    owner_workbench.last_updated_by = current_user.firstname + " " + current_user.lastname
+                    owner_workbench.last_updated_date = datetime.now().strftime("%Y-%m-%d")
+
+                else:
+                    device.client_id = client_id
+                    device.deployment_date = datetime.now().strftime("%Y-%m-%d")
+                    device.status_id = 6
+                    device.deployed_by = current_user.firstname + " " + current_user.lastname
+                    device.last_updated_by = current_user.firstname + " " + current_user.lastname
+                    device.last_updated_date = datetime.now().strftime("%Y-%m-%d")
+
+                    assigned_serial_numbers.add(device.serial_number)
+
+        db.commit()
+        return {"message": "Devices assigned successfully", "serial_numbers": list(assigned_serial_numbers)}
+        
+    except HTTPException:
+        db.rollback()
+        raise
+    
+    except Exception as e:
+        db.rollback()
+        print(f"Error Assigning Device: {e}")
+    
         raise HTTPException(
-            status_code=404,
-            detail="Client not found"
+            status_code=500,
+            detail={
+                "message": "An unexpected error occurred while assigning the device",
+                "error": str(e)
+            }
         )
+
 
     
 
 
 @app.post('/unassign-item/')
-def delete_item_view(current_user: user_dependency, serial_number: str, db: Session=Depends(get_db)):
-    device = db.query(Devices).filter(Devices.serial_number == serial_number).first()
-    workbench = db.query(Devices).outerjoin(Workbenches).filter(Devices.serial_number == serial_number, Devices.client_id == Workbenches.client_id).first()
+def unassign_item_view(current_user: user_dependency, serial_number: str, db: Session=Depends(get_db)):
+    try:
+        device = db.query(Devices).filter(Devices.serial_number == serial_number).first()
 
-
-    if not device:
-        raise HTTPException(status_code=404, detail="Device not found")
-    
-    device.client_id = None
-    device.return_date = datetime.now().strftime("%Y-%m-%d")
-    device.status_id = 3
-    device.last_updated_by = current_user.firstname + " " + current_user.lastname,
-    device.last_updated_date = datetime.now().strftime("%Y-%m-%d")
-
-    if workbench:
+        if not device:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "message": "No devices were provided"
+                }
+            )
+        
+        device.client_id = None
+        device.return_date = datetime.now().strftime("%Y-%m-%d")
+        device.status_id = 3
+        device.last_updated_by = current_user.firstname + " " + current_user.lastname
+        device.last_updated_date = datetime.now().strftime("%Y-%m-%d")
         device.workbench_id = None
 
-    db.commit()
 
-    return {"message": "Device has been unassigned from the client"}
+        db.commit()
 
+        return {"message": "Device has been unassigned from the client"}
 
-# @app.put('/assign-workbench/')
-# def assign_workbench_view(current_user: user_dependency, workbench_name: str, client_id: int, db: Session=Depends(get_db)):
-#     workbench = db.query(Workbenches).filter(Workbenches.workbench_name == workbench_name).first()
-#     client = db.query(Clients).filter(Clients.client_id == client_id).first()
-#     devices = db.query(Devices).filter(Devices.workbench_id == workbench.workbench_id).all()
+    except HTTPException:
+        db.rollback()
+        raise
 
-#     if client:
-#         if workbench:
-#             workbench.client_id = client_id
-#             workbench.deployment_date = datetime.now().strftime("%Y-%m-%d")
-#             workbench.deployed_by = current_user.firstname + " " + current_user.lastname,
-#             workbench.last_updated_by = current_user.firstname + " " + current_user.lastname,
-#             workbench.last_updated_date = datetime.now().strftime("%Y-%m-%d")
+    except Exception as e:
+        db.rollback()
+        print(f"Error Assigning Device: {e}")
 
-#             if devices:
-#                 for device in devices:
-#                     device.client_id = client_id
-#                     device.status_id = 6
-#                     device.deployment_date = datetime.now().strftime("%Y-%m-%d")
-#                     device.deployed_by = current_user.firstname + " " + current_user.lastname,
-#                     device.last_updated_by = current_user.firstname + " " + current_user.lastname,
-#                     device.last_updated_date = datetime.now().strftime("%Y-%m-%d")
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "message": "An unexpected error occurred while assigning the device",
+                "error": str(e)
+            }
+        )
 
 
-            
+@app.post('/unassign-workbench/')
+def unassign_workbench_view(current_user: user_dependency, workbench_id: int, db: Session=Depends(get_db)):
+    try:
+        devices = db.query(Devices).filter(Devices.workbench_id == workbench_id).all()
 
-#             db.commit()
-#             db.refresh(workbench)
-#             return {"message": "Workbench assigned successfully", "item_id": workbench.workbench_id, "client": client_id}
+        if not devices:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "message": "No devices were found"
+                }
+            )
+
+        unassigned_serial_numbers = []
+
+        for device in devices:
+            unassigned_serial_numbers.append(device.serial_number)
+
+            device.client_id = None
+            device.return_date = datetime.now().strftime("%Y-%m-%d")
+            device.status_id = 3
+            device.last_updated_by = current_user.firstname + " " + current_user.lastname
+            device.last_updated_date = datetime.now().strftime("%Y-%m-%d")
+
+
+
+        db.commit()
+
         
-#         else:
-#             raise HTTPException(
-#                 status_code=404,
-#                 detail="Device not found"
-#             )
-#     else:
-#         return {"message": "Client Not Found", "item_id": workbench.workbench_id, "client": client_id}
+        return {"message": "Workbench has been unassigned from the client", "serial_numbers": unassigned_serial_numbers}
+    
+    except HTTPException:
+        db.rollback()
+        raise
 
-# 
+    except Exception as e:
+        db.rollback()
+        print(f"Error Assigning Device: {e}")
 
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "message": "An unexpected error occurred while assigning the device",
+                "error": str(e)
+            }
+        )
 
 @app.post('/unassign-all-client-devices/')
 def unassign_all_client_devices_view(current_user: user_dependency, client_id: int, db: Session=Depends(get_db)):
@@ -4185,6 +5397,7 @@ def filter_devices(
     components: Optional[list[str]] = Query(None),
     parishes: Optional[list[str]] = Query(None),
     locations: Optional[list[str]] = Query(None),
+    units: Optional[list[int]] = Query(None),
     divisions: Optional[list[str]] = Query(None),
     branches: Optional[list[str]] = Query(None),
     statuses: Optional[list[str]] = Query(None),
@@ -4211,6 +5424,7 @@ def filter_devices(
             SystemStatus.status_description,
             LocationTypes.ltype_name,
             Locations.location_name,
+            Units.unit_name,
             Parishes.parish_name,
             Divisions.division_name,
             Branches.branch_name,
@@ -4221,6 +5435,7 @@ def filter_devices(
         .outerjoin(Parishes, Devices.parish_id == Parishes.parish_id)
         .outerjoin(LocationTypes, Devices.ltype_id == LocationTypes.ltype_id)
         .outerjoin(Locations, Devices.location_id == Locations.location_id)
+        .outerjoin(Units, Devices.unit_id == Units.unit_id)
         .outerjoin(Divisions, Devices.division_id == Divisions.division_id)
         .outerjoin(Branches, Devices.branch_id == Branches.branch_id)
         .outerjoin(Workbenches, Devices.workbench_id == Workbenches.workbench_id)
@@ -4245,6 +5460,12 @@ def filter_devices(
     if locations:
         query = query.filter(
             Locations.location_name.in_(locations)
+        )
+
+    # Filter by unit
+    if units:
+        query = query.filter(
+            Devices.unit_id.in_(units)
         )
 
     # Filter by division
@@ -4325,7 +5546,7 @@ def filter_devices(
 
     result_list = []
 
-    for device, firstname, lastname, status_description, ltype_name, location_name, parish_name, division_name, branch_name, workbench_name in results:
+    for device, firstname, lastname, status_description, ltype_name, location_name, unit_name, parish_name, division_name, branch_name, workbench_name in results:
 
         client_name = None
 
@@ -4357,6 +5578,8 @@ def filter_devices(
             "status_description": status_description,
             "ltype_name": ltype_name,
             "location_name": location_name,
+            "unit_id": device.unit_id,
+            "unit_name": unit_name,
             "parish_name": parish_name,
             "division_name": division_name,
             "branch_name": branch_name,
@@ -4689,5 +5912,253 @@ def request_serial_change_view(current_user: user_dependency, current_serial_num
     
     return {"message": "Device serial number change has been requested"}
 
+@app.put('/remove-from-workbench/')
+def remove_from_workbench(
+    current_user: user_dependency,
+    serial_number: str,
+    workbench_id: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        device = db.query(Devices).filter(
+            Devices.serial_number == serial_number
+        ).first()
 
-        
+        if device is None:
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "message": "Device Not Found"
+                }
+            )
+
+        if device.workbench_id != workbench_id:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "message": "Device does not belong to workbench"
+                }
+            )
+
+        device.workbench_id = None
+
+        device.last_updated_by = (
+            current_user.firstname + " " + current_user.lastname
+        )
+
+        device.last_updated_date = datetime.now().strftime("%Y-%m-%d")
+
+        db.commit()
+
+        return {
+            "message": "Device Removed Successfully"
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception as e:
+        db.rollback()
+
+        print(f"Error Removing Device: {e}")
+
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "message": "An unexpected error occurred while removing the device"
+            }
+        )
+
+@app.put('/add-to-workbench/')
+def add_to_workbench(
+    current_user: user_dependency,
+    serial_number: str,
+    workbench_id: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        # Retrieve the device
+        device = db.query(Devices).filter(
+            Devices.serial_number == serial_number
+        ).first()
+
+        if device is None:
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "message": "Device Not Found"
+                }
+            )
+
+        # Retrieve the workbench
+        workbench = db.query(Workbenches).filter(
+            Workbenches.workbench_id == workbench_id
+        ).first()
+
+        if workbench is None:
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "message": "Workbench Not Found"
+                }
+            )
+
+        # Check if the device already belongs to this workbench
+        if device.workbench_id == workbench_id:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "message": "Device already belongs to this workbench"
+                }
+            )
+
+        # Check if the device already belongs to this workbench
+        if device.client_id:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "message": "Device is assigned to a client"
+                }
+            )
+
+        # Check if the device belongs to another workbench
+        if device.workbench_id is not None:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "message": "Device already belongs to another workbench"
+                }
+            )
+
+        # Add device to the workbench
+        device.workbench_id = workbench_id
+
+        device.last_updated_by = (
+            current_user.firstname + " " + current_user.lastname
+        )
+
+        device.last_updated_date = datetime.now().strftime("%Y-%m-%d")
+
+        db.commit()
+
+        return {
+            "message": "Device Added to Workbench Successfully"
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception as e:
+        db.rollback()
+
+        print(f"Error Adding Device to Workbench: {e}")
+
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "message": "An unexpected error occurred while adding the device"
+            }
+        )
+
+@app.put('/update-client/')
+def update_client_view(
+    client_id: int,
+    new_client: UpdateClientRequest,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+    client = (
+        db.query(Clients)
+        .filter(Clients.client_id == client_id)
+        .first()
+    )
+
+    if client is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "message": "Client Not Found"
+            }
+        )
+
+    update_data = new_client.model_dump(exclude_unset=True)
+
+    # Check whether the new email belongs to another client
+    if "email" in update_data:
+
+        if update_data["email"] is not None:
+            update_data["email"] = update_data["email"].strip()
+
+        if not update_data["email"]:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "message": "Email Address Is Required"
+                }
+            )
+
+        email_exists = (
+            db.query(Clients)
+            .filter(
+                Clients.email == update_data["email"],
+                Clients.client_id != client_id
+            )
+            .first()
+        )
+
+        if email_exists:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "message": "Email Address Already Exists"
+                }
+            )
+
+    # Validate the selected unit and location
+    selected_location_id = update_data.get(
+        "location_id",
+        client.location_id
+    )
+
+    selected_unit_id = update_data.get(
+        "unit_id",
+        client.unit_id
+    )
+
+    if selected_unit_id is not None:
+        unit = (
+            db.query(Units)
+            .filter(
+                Units.unit_id == selected_unit_id,
+                Units.location_id == selected_location_id
+            )
+            .first()
+        )
+
+        if unit is None:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "message": "The selected unit does not belong to the selected location"
+                }
+            )
+
+    # Update the client's information
+    for field, value in update_data.items():
+        if hasattr(client, field):
+            setattr(client, field, value)
+
+    client.last_updated = datetime.now(timezone.utc).date()
+
+    db.commit()
+    db.refresh(client)
+
+    return {
+        "message": "Client Updated Successfully",
+        "client": client
+    }
+
+
+

@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker, relationship
 from sqlalchemy import create_engine, Column, Integer, String, Text, Boolean, Float, DateTime, Date, Enum, ForeignKey, text
 from sqlalchemy.sql import func
@@ -42,6 +43,7 @@ class Clients(Base):
     parish_id = Column(Integer, ForeignKey("parish.parish_id", ondelete="SET NULL"), nullable=True)
     division_id = Column(Integer, ForeignKey("division.division_id", ondelete="SET NULL"), nullable=True)
     location_id = Column(Integer, ForeignKey("location.location_id", ondelete="SET NULL"), nullable=True)
+    unit_id = Column(Integer, ForeignKey("unit.unit_id", ondelete="SET NULL"), nullable=True)
     ltype_id = Column(Integer, ForeignKey("location_type.ltype_id", ondelete="SET NULL"), nullable=True)
     branch_id = Column(Integer, ForeignKey("branch.branch_id", ondelete="SET NULL"), nullable=True)
     date_created = Column(Date, nullable=True)
@@ -84,6 +86,7 @@ class Devices(Base):
     location_id = Column(Integer, ForeignKey("location.location_id", ondelete="SET NULL"), nullable=True)
     ltype_id = Column(Integer, ForeignKey("location_type.ltype_id", ondelete="SET NULL"), nullable=True)
     branch_id = Column(Integer, ForeignKey("branch.branch_id", ondelete="SET NULL"), nullable=True)
+    unit_id = Column(Integer, ForeignKey("unit.unit_id", ondelete="SET NULL"), nullable=True)
     client_id = Column(Integer, ForeignKey("clients.client_id", ondelete="SET NULL"), nullable=True)
     workbench_id = Column(Integer, ForeignKey("workbenches.workbench_id", ondelete="SET NULL"), nullable=True)
     added_by = Column(String(255), nullable=True)
@@ -460,7 +463,6 @@ class Monitors(Base):
     manufactured_date = Column(Date, nullable=True)
     monitor_size = Column(String(255), nullable=True)
     monitor_type_id = Column(Integer, ForeignKey("monitor_type.monitor_type_id", ondelete="SET NULL"))
-    monitor_function_id = Column(Integer, ForeignKey("monitor_function.monitor_function_id", ondelete="SET NULL"))
 
     devices_id = Column(Integer, ForeignKey("devices.devices_id", ondelete="CASCADE"))
 
@@ -499,6 +501,15 @@ class Locations(Base):
     location_id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     location_name = Column(String(255), nullable=True)
     parish_id = Column(Integer, ForeignKey("parish.parish_id", ondelete="CASCADE"))
+    added_by = Column(String(255), nullable=True)
+    date_added = Column(Date, nullable=True)
+
+class Units(Base):
+    __tablename__ = "unit"
+
+    unit_id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    unit_name = Column(String(255), nullable=True)
+    location_id = Column(Integer, ForeignKey("location.location_id", ondelete="CASCADE"))
     added_by = Column(String(255), nullable=True)
     date_added = Column(Date, nullable=True)
 
@@ -580,6 +591,7 @@ class DeviceRequest(BaseModel):
     branch_id: Optional[int] = None
     division_id: Optional[int] = None
     location_id: Optional[int] = None
+    unit_id: Optional[int] = None
 
     comment: Optional[str] = None
 
@@ -750,7 +762,6 @@ class MonitorRequest(DeviceRequest):
     manufactured_date: date | None = None
     monitor_size: str | None = None
     monitor_type_id: int | None = None
-    monitor_function_id: int | None = None
 
 
 
@@ -834,6 +845,38 @@ class UpdateStatusRequest(BaseModel):
     serial_number: str
     new_status: int
 
+class UpdateClientRequest(BaseModel):
+    firstname: Optional[str] = None
+    lastname: Optional[str] = None
+    email: Optional[str] = None
+    phone_number: Optional[str] = None
+    position: Optional[str] = None
+
+    parish_id: Optional[int] = None
+    division_id: Optional[int] = None
+    location_id: Optional[int] = None
+    unit_id: Optional[int] = None
+    ltype_id: Optional[int] = None
+    branch_id: Optional[int] = None
+
+class LocationRequest(BaseModel):
+    location_name: str
+    parish_id: int
+
+
+class DivisionRequest(BaseModel):
+    division_name: str
+
+
+class UnitRequest(BaseModel):
+    unit_name: str
+    location_id: int
+
+
+class BranchRequest(BaseModel):
+    branch_name: str
+    division_id: int
+
 class UpdatePackage(BaseModel): 
     category: Optional[str]
     brand: Optional[str]
@@ -884,7 +927,6 @@ class UpdatePackage(BaseModel):
     device_name: Optional[str]
     size: Optional[str]
     monitor_type_id: Optional[int]
-    monitor_function_id: Optional[int]
 
     bag_exists: Optional[bool] = None
     bag_type_id: Optional[int]
@@ -910,6 +952,7 @@ class UpdatePackage(BaseModel):
     parish_id: Optional[int]
     ltype_id: Optional[int]
     location_id: Optional[int]
+    unit_id: Optional[int] = None
     division_id: Optional[int]
     branch_id: Optional[int]
 
