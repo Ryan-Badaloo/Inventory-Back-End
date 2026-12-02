@@ -4588,25 +4588,167 @@ def get_items_delivery_date_view(delivery_date: date, current_user: user_depende
 
 
 
+@app.get('/get-device-files/')
+def get_device_files_view(
+    current_user: user_dependency,
+    devices_id: int,
+    db: Session = Depends(get_db)
+):
+
+    device = (
+        db.query(Devices)
+        .filter(Devices.devices_id == devices_id)
+        .first()
+    )
+
+    if not device:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Device Not Found"
+        )
+
+    files = (
+        db.query(DeviceFiles)
+        .filter(DeviceFiles.devices_id == devices_id)
+        .order_by(DeviceFiles.file_id)
+        .all()
+    )
+
+    return [
+        {
+            "file_id": file.file_id,
+            "devices_id": file.devices_id,
+            "file_name": file.file_name,
+            "uploaded_at": file.uploaded_at
+        }
+        for file in files
+    ]
+
+
+@app.get('/get-device-file/')
+def get_device_file_view(
+    current_user: user_dependency,
+    file_id: int,
+    db: Session = Depends(get_db)
+):
+
+    device_file = (
+        db.query(DeviceFiles)
+        .filter(DeviceFiles.file_id == file_id)
+        .first()
+    )
+
+    if not device_file:
+
+        raise HTTPException(
+            status_code=404,
+            detail="File Not Found"
+        )
+
+    file_path = (
+        UPLOAD_DIRECTORY / device_file.file_path
+    ).resolve()
+
+    # Prevent access outside the upload directory
+    if not file_path.is_relative_to(UPLOAD_DIRECTORY):
+
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid File Path"
+        )
+
+    if not file_path.is_file():
+
+        raise HTTPException(
+            status_code=404,
+            detail="File does not exist on the computer."
+        )
+
+    media_type = ALLOWED_FILE_TYPES.get(
+        file_path.suffix.lower(),
+        "application/octet-stream"
+    )
+
+    return FileResponse(
+        path=file_path,
+        media_type=media_type,
+        filename=device_file.file_name,
+        content_disposition_type="inline",
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store"
+        }
+    )
+
 
 
 
 ######################### SECTION FOR DELETING INFORMATION #######################################
 @app.delete('/delete-item/')
-def delete_item_view(current_user: user_dependency, serial_number: str, db: Session=Depends(get_db)):
-    deleted = db.query(Devices).filter(Devices.serial_number == serial_number).first()
+def delete_item_view(
+    current_user: user_dependency,
+    serial_number: str,
+    db: Session = Depends(get_db)
+):
+
+    if current_user.role_id not in [1, 2]:
+
+        return {
+            "message": "Not Authorized To Confirm Delete"
+        }
+
+    deleted = (
+        db.query(Devices)
+        .filter(Devices.serial_number == serial_number)
+        .with_for_update()
+        .first()
+    )
 
     if not deleted:
-        raise HTTPException(status_code=404, detail="Device not found")
 
-    else:
-        if current_user.role_id == 1 or current_user.role_id == 2:
-            db.delete(deleted)
-            db.commit()
-            return {"message": "Device has been deleted"}
+        raise HTTPException(
+            status_code=404,
+            detail="Device not found"
+        )
 
-        else:
-            return {"message": "Not Authorized To Confirm Delete"}
+    devices_id = deleted.devices_id
+
+    device_directory = UPLOAD_DIRECTORY / str(devices_id)
+
+    try:
+
+        db.delete(deleted)
+
+        db.commit()
+
+    except Exception:
+
+        db.rollback()
+
+        logging.exception("Failed to delete device")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete device."
+        )
+
+    # Remove physical files after successful database deletion
+    try:
+
+        if device_directory.exists():
+
+            shutil.rmtree(device_directory)
+
+    except OSError:
+
+        logging.exception(
+            f"Failed to remove attachments for device {devices_id}"
+        )
+
+    return {
+        "message": "Device has been deleted"
+    }
         
     
     
