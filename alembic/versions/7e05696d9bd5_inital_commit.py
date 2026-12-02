@@ -1,8 +1,8 @@
-"""init
+"""inital commit
 
-Revision ID: 83364866da43
+Revision ID: 7e05696d9bd5
 Revises: 
-Create Date: 2026-11-11 17:37:02.121267
+Create Date: 2026-12-02 10:23:05.864623
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '83364866da43'
+revision: str = '7e05696d9bd5'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -53,7 +53,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_crav_equipment_type_crav_equipment_type_id'), 'crav_equipment_type', ['crav_equipment_type_id'], unique=False)
     op.create_table('division',
     sa.Column('division_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('division_name', sa.String(length=255), nullable=False),
+    sa.Column('division_name', sa.String(length=255), nullable=True),
     sa.Column('added_by', sa.String(length=255), nullable=True),
     sa.Column('date_added', sa.Date(), nullable=True),
     sa.PrimaryKeyConstraint('division_id')
@@ -65,9 +65,15 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('form_factor_id')
     )
     op.create_index(op.f('ix_form_factor_form_factor_id'), 'form_factor', ['form_factor_id'], unique=False)
+    op.create_table('hard_disk_capacity',
+    sa.Column('hard_disk_capacity_id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('hard_disk_capacity_description', sa.String(length=255), nullable=True),
+    sa.PrimaryKeyConstraint('hard_disk_capacity_id')
+    )
+    op.create_index(op.f('ix_hard_disk_capacity_hard_disk_capacity_id'), 'hard_disk_capacity', ['hard_disk_capacity_id'], unique=False)
     op.create_table('location_type',
     sa.Column('ltype_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('ltype_name', sa.String(length=255), nullable=False),
+    sa.Column('ltype_name', sa.String(length=255), nullable=True),
     sa.PrimaryKeyConstraint('ltype_id')
     )
     op.create_index(op.f('ix_location_type_ltype_id'), 'location_type', ['ltype_id'], unique=False)
@@ -77,6 +83,18 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('meeting_room_id')
     )
     op.create_index(op.f('ix_meeting_room_meeting_room_id'), 'meeting_room', ['meeting_room_id'], unique=False)
+    op.create_table('memory_capacity',
+    sa.Column('memory_capacity_id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('memory_capacity_description', sa.String(length=255), nullable=True),
+    sa.PrimaryKeyConstraint('memory_capacity_id')
+    )
+    op.create_index(op.f('ix_memory_capacity_memory_capacity_id'), 'memory_capacity', ['memory_capacity_id'], unique=False)
+    op.create_table('microsoft_office_version',
+    sa.Column('microsoft_office_version_id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('microsoft_office_version_description', sa.String(length=255), nullable=True),
+    sa.PrimaryKeyConstraint('microsoft_office_version_id')
+    )
+    op.create_index(op.f('ix_microsoft_office_version_microsoft_office_version_id'), 'microsoft_office_version', ['microsoft_office_version_id'], unique=False)
     op.create_table('monitor_function',
     sa.Column('monitor_function_id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('monitor_function_description', sa.String(length=255), nullable=True),
@@ -89,6 +107,12 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('monitor_type_id')
     )
     op.create_index(op.f('ix_monitor_type_monitor_type_id'), 'monitor_type', ['monitor_type_id'], unique=False)
+    op.create_table('operating_system',
+    sa.Column('operating_system_id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('operating_system_description', sa.String(length=255), nullable=True),
+    sa.PrimaryKeyConstraint('operating_system_id')
+    )
+    op.create_index(op.f('ix_operating_system_operating_system_id'), 'operating_system', ['operating_system_id'], unique=False)
     op.create_table('parish',
     sa.Column('parish_id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('parish_name', sa.String(length=255), nullable=True),
@@ -101,6 +125,12 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('feature_id')
     )
     op.create_index(op.f('ix_printer_feature_feature_id'), 'printer_feature', ['feature_id'], unique=False)
+    op.create_table('processor_type',
+    sa.Column('processor_type_id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('processor_type_description', sa.String(length=255), nullable=True),
+    sa.PrimaryKeyConstraint('processor_type_id')
+    )
+    op.create_index(op.f('ix_processor_type_processor_type_id'), 'processor_type', ['processor_type_id'], unique=False)
     op.create_table('raid_type',
     sa.Column('raid_type_id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('raid_type_description', sa.String(length=255), nullable=True),
@@ -142,7 +172,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_users_user_id'), 'users', ['user_id'], unique=False)
     op.create_table('branch',
     sa.Column('branch_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('branch_name', sa.String(length=255), nullable=False),
+    sa.Column('branch_name', sa.String(length=255), nullable=True),
     sa.Column('division_id', sa.Integer(), nullable=True),
     sa.Column('added_by', sa.String(length=255), nullable=True),
     sa.Column('date_added', sa.Date(), nullable=True),
@@ -152,7 +182,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_branch_branch_id'), 'branch', ['branch_id'], unique=False)
     op.create_table('location',
     sa.Column('location_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('location_name', sa.String(length=255), nullable=False),
+    sa.Column('location_name', sa.String(length=255), nullable=True),
     sa.Column('parish_id', sa.Integer(), nullable=True),
     sa.Column('added_by', sa.String(length=255), nullable=True),
     sa.Column('date_added', sa.Date(), nullable=True),
@@ -160,6 +190,16 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('location_id')
     )
     op.create_index(op.f('ix_location_location_id'), 'location', ['location_id'], unique=False)
+    op.create_table('unit',
+    sa.Column('unit_id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('unit_name', sa.String(length=255), nullable=True),
+    sa.Column('location_id', sa.Integer(), nullable=True),
+    sa.Column('added_by', sa.String(length=255), nullable=True),
+    sa.Column('date_added', sa.Date(), nullable=True),
+    sa.ForeignKeyConstraint(['location_id'], ['location.location_id'], ondelete='CASCADE'),
+    sa.PrimaryKeyConstraint('unit_id')
+    )
+    op.create_index(op.f('ix_unit_unit_id'), 'unit', ['unit_id'], unique=False)
     op.create_table('clients',
     sa.Column('client_id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('firstname', sa.String(length=255), nullable=True),
@@ -171,6 +211,7 @@ def upgrade() -> None:
     sa.Column('parish_id', sa.Integer(), nullable=True),
     sa.Column('division_id', sa.Integer(), nullable=True),
     sa.Column('location_id', sa.Integer(), nullable=True),
+    sa.Column('unit_id', sa.Integer(), nullable=True),
     sa.Column('ltype_id', sa.Integer(), nullable=True),
     sa.Column('branch_id', sa.Integer(), nullable=True),
     sa.Column('date_created', sa.Date(), nullable=True),
@@ -181,6 +222,7 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['location_id'], ['location.location_id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['ltype_id'], ['location_type.ltype_id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['parish_id'], ['parish.parish_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['unit_id'], ['unit.unit_id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('client_id'),
     sa.UniqueConstraint('email')
     )
@@ -218,6 +260,7 @@ def upgrade() -> None:
     sa.Column('location_id', sa.Integer(), nullable=True),
     sa.Column('ltype_id', sa.Integer(), nullable=True),
     sa.Column('branch_id', sa.Integer(), nullable=True),
+    sa.Column('unit_id', sa.Integer(), nullable=True),
     sa.Column('client_id', sa.Integer(), nullable=True),
     sa.Column('workbench_id', sa.Integer(), nullable=True),
     sa.Column('added_by', sa.String(length=255), nullable=True),
@@ -241,8 +284,10 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['ltype_id'], ['location_type.ltype_id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['parish_id'], ['parish.parish_id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['status_id'], ['system_status.status_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['unit_id'], ['unit.unit_id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['workbench_id'], ['workbenches.workbench_id'], ondelete='SET NULL'),
-    sa.PrimaryKeyConstraint('devices_id')
+    sa.PrimaryKeyConstraint('devices_id'),
+    sa.UniqueConstraint('serial_number')
     )
     op.create_index(op.f('ix_devices_devices_id'), 'devices', ['devices_id'], unique=False)
     op.create_table('adapter',
@@ -282,9 +327,9 @@ def upgrade() -> None:
     op.create_index(op.f('ix_bag_bag_id'), 'bag', ['bag_id'], unique=False)
     op.create_table('comments',
     sa.Column('comment_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('devices_id', sa.Integer(), nullable=False),
+    sa.Column('devices_id', sa.Integer(), nullable=True),
     sa.Column('comment_value', sa.Text(), nullable=True),
-    sa.Column('created_at', sa.DateTime(), server_default=sa.text("DATE_TRUNC('second', TIMEZONE('America/Jamaica', CURRENT_TIMESTAMP))"), nullable=False),
+    sa.Column('created_at', sa.DateTime(), server_default=sa.text("DATE_TRUNC('second', TIMEZONE('America/Jamaica', CURRENT_TIMESTAMP))"), nullable=True),
     sa.Column('added_by', sa.String(length=255), nullable=True),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('comment_id')
@@ -306,19 +351,19 @@ def upgrade() -> None:
     op.create_index(op.f('ix_conference_room_av_equipment_cr_equipment_id'), 'conference_room_av_equipment', ['cr_equipment_id'], unique=False)
     op.create_table('desktop',
     sa.Column('desktop_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('hard_disk_capacity', sa.String(length=255), nullable=True),
-    sa.Column('memory_capacity', sa.String(length=255), nullable=True),
+    sa.Column('hard_disk_capacity_id', sa.Integer(), nullable=True),
+    sa.Column('memory_capacity_id', sa.Integer(), nullable=True),
     sa.Column('warranty_start_date', sa.Date(), nullable=True),
     sa.Column('warranty_end_date', sa.Date(), nullable=True),
     sa.Column('mac_address', sa.String(length=255), nullable=True),
     sa.Column('manufactured_date', sa.Date(), nullable=True),
     sa.Column('memory_type', sa.String(length=255), nullable=True),
-    sa.Column('operating_system', sa.String(length=255), nullable=True),
+    sa.Column('operating_system_id', sa.Integer(), nullable=True),
     sa.Column('cpu_type_id', sa.Integer(), nullable=True),
     sa.Column('processor_speed', sa.String(length=255), nullable=True),
-    sa.Column('processor_type', sa.String(length=255), nullable=True),
+    sa.Column('processor_type_id', sa.Integer(), nullable=True),
     sa.Column('computer_name', sa.String(length=255), nullable=True),
-    sa.Column('microsoft_office_version', sa.String(length=255), nullable=True),
+    sa.Column('microsoft_office_version_id', sa.Integer(), nullable=True),
     sa.Column('antivirus', sa.String(length=255), nullable=True),
     sa.Column('form_factor_id', sa.Integer(), nullable=True),
     sa.Column('pdf_reader', sa.String(length=255), nullable=True),
@@ -326,14 +371,19 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['cpu_type_id'], ['cpu_type.cpu_type_id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['form_factor_id'], ['form_factor.form_factor_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['hard_disk_capacity_id'], ['hard_disk_capacity.hard_disk_capacity_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['memory_capacity_id'], ['memory_capacity.memory_capacity_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['microsoft_office_version_id'], ['microsoft_office_version.microsoft_office_version_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['operating_system_id'], ['operating_system.operating_system_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['processor_type_id'], ['processor_type.processor_type_id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('desktop_id')
     )
     op.create_index(op.f('ix_desktop_desktop_id'), 'desktop', ['desktop_id'], unique=False)
     op.create_table('device_files',
     sa.Column('file_id', sa.Integer(), nullable=False),
-    sa.Column('devices_id', sa.Integer(), nullable=False),
-    sa.Column('file_name', sa.String(length=255), nullable=False),
-    sa.Column('file_path', sa.String(length=500), nullable=False),
+    sa.Column('devices_id', sa.Integer(), nullable=True),
+    sa.Column('file_name', sa.String(length=255), nullable=True),
+    sa.Column('file_path', sa.String(length=500), nullable=True),
     sa.Column('uploaded_at', sa.DateTime(), nullable=True),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('file_id')
@@ -341,24 +391,29 @@ def upgrade() -> None:
     op.create_index(op.f('ix_device_files_file_id'), 'device_files', ['file_id'], unique=False)
     op.create_table('laptop',
     sa.Column('laptop_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('hard_disk_capacity', sa.String(length=255), nullable=True),
-    sa.Column('memory_capacity', sa.String(length=255), nullable=True),
+    sa.Column('hard_disk_capacity_id', sa.Integer(), nullable=True),
+    sa.Column('memory_capacity_id', sa.Integer(), nullable=True),
     sa.Column('warranty_start_date', sa.Date(), nullable=True),
     sa.Column('warranty_end_date', sa.Date(), nullable=True),
     sa.Column('mac_address', sa.String(length=255), nullable=True),
     sa.Column('manufactured_date', sa.Date(), nullable=True),
     sa.Column('memory_type', sa.String(length=255), nullable=True),
-    sa.Column('operating_system', sa.String(length=255), nullable=True),
+    sa.Column('operating_system_id', sa.Integer(), nullable=True),
     sa.Column('cpu_type_id', sa.Integer(), nullable=True),
     sa.Column('processor_speed', sa.String(length=255), nullable=True),
-    sa.Column('processor_type', sa.String(length=255), nullable=True),
+    sa.Column('processor_type_id', sa.Integer(), nullable=True),
     sa.Column('computer_name', sa.String(length=255), nullable=True),
-    sa.Column('microsoft_office_version', sa.String(length=255), nullable=True),
+    sa.Column('microsoft_office_version_id', sa.Integer(), nullable=True),
     sa.Column('antivirus', sa.String(length=255), nullable=True),
     sa.Column('pdf_reader', sa.String(length=255), nullable=True),
     sa.Column('devices_id', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['cpu_type_id'], ['cpu_type.cpu_type_id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
+    sa.ForeignKeyConstraint(['hard_disk_capacity_id'], ['hard_disk_capacity.hard_disk_capacity_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['memory_capacity_id'], ['memory_capacity.memory_capacity_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['microsoft_office_version_id'], ['microsoft_office_version.microsoft_office_version_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['operating_system_id'], ['operating_system.operating_system_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['processor_type_id'], ['processor_type.processor_type_id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('laptop_id')
     )
     op.create_index(op.f('ix_laptop_laptop_id'), 'laptop', ['laptop_id'], unique=False)
@@ -369,10 +424,8 @@ def upgrade() -> None:
     sa.Column('manufactured_date', sa.Date(), nullable=True),
     sa.Column('monitor_size', sa.String(length=255), nullable=True),
     sa.Column('monitor_type_id', sa.Integer(), nullable=True),
-    sa.Column('monitor_function_id', sa.Integer(), nullable=True),
     sa.Column('devices_id', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
-    sa.ForeignKeyConstraint(['monitor_function_id'], ['monitor_function.monitor_function_id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['monitor_type_id'], ['monitor_type.monitor_type_id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('monitor_id')
     )
@@ -416,6 +469,7 @@ def upgrade() -> None:
     sa.Column('ip_address', sa.String(length=255), nullable=True),
     sa.Column('feature_id', sa.Integer(), nullable=True),
     sa.Column('connection_type_id', sa.Integer(), nullable=True),
+    sa.Column('mac_address', sa.String(length=255), nullable=True),
     sa.Column('devices_id', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('printer_id')
@@ -425,7 +479,7 @@ def upgrade() -> None:
     sa.Column('scanner_id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('mac_address', sa.String(length=255), nullable=True),
     sa.Column('ip_address', sa.String(length=255), nullable=True),
-    sa.Column('connection_type_id', sa.Integer(), nullable=False),
+    sa.Column('connection_type_id', sa.Integer(), nullable=True),
     sa.Column('devices_id', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('scanner_id')
@@ -433,19 +487,19 @@ def upgrade() -> None:
     op.create_index(op.f('ix_scanner_scanner_id'), 'scanner', ['scanner_id'], unique=False)
     op.create_table('server',
     sa.Column('server_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('hard_disk_capacity', sa.String(length=255), nullable=True),
-    sa.Column('memory_capacity', sa.String(length=255), nullable=True),
+    sa.Column('hard_disk_capacity_id', sa.Integer(), nullable=True),
+    sa.Column('memory_capacity_id', sa.Integer(), nullable=True),
     sa.Column('warranty_start_date', sa.Date(), nullable=True),
     sa.Column('warranty_end_date', sa.Date(), nullable=True),
     sa.Column('mac_address', sa.String(length=255), nullable=True),
     sa.Column('manufactured_date', sa.Date(), nullable=True),
     sa.Column('memory_type', sa.String(length=255), nullable=True),
-    sa.Column('operating_system', sa.String(length=255), nullable=True),
+    sa.Column('operating_system_id', sa.Integer(), nullable=True),
     sa.Column('cpu_type_id', sa.Integer(), nullable=True),
     sa.Column('processor_speed', sa.String(length=255), nullable=True),
-    sa.Column('processor_type', sa.String(length=255), nullable=True),
+    sa.Column('processor_type_id', sa.Integer(), nullable=True),
     sa.Column('computer_name', sa.String(length=255), nullable=True),
-    sa.Column('microsoft_office_version', sa.String(length=255), nullable=True),
+    sa.Column('microsoft_office_version_id', sa.Integer(), nullable=True),
     sa.Column('antivirus', sa.String(length=255), nullable=True),
     sa.Column('form_factor_id', sa.Integer(), nullable=True),
     sa.Column('raid_type_id', sa.Integer(), nullable=True),
@@ -456,13 +510,18 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['cpu_type_id'], ['cpu_type.cpu_type_id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['form_factor_id'], ['form_factor.form_factor_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['hard_disk_capacity_id'], ['hard_disk_capacity.hard_disk_capacity_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['memory_capacity_id'], ['memory_capacity.memory_capacity_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['microsoft_office_version_id'], ['microsoft_office_version.microsoft_office_version_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['operating_system_id'], ['operating_system.operating_system_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['processor_type_id'], ['processor_type.processor_type_id'], ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['raid_type_id'], ['raid_type.raid_type_id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('server_id')
     )
     op.create_index(op.f('ix_server_server_id'), 'server', ['server_id'], unique=False)
     op.create_table('speaker',
     sa.Column('speaker_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('number_of_speakers', sa.Integer(), nullable=False),
+    sa.Column('number_of_speakers', sa.Integer(), nullable=True),
     sa.Column('speaker_type_id', sa.Integer(), nullable=True),
     sa.Column('devices_id', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
@@ -472,7 +531,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_speaker_speaker_id'), 'speaker', ['speaker_id'], unique=False)
     op.create_table('surge_protector',
     sa.Column('surge_protector_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('number_of_outlets', sa.Integer(), nullable=False),
+    sa.Column('number_of_outlets', sa.Integer(), nullable=True),
     sa.Column('devices_id', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('surge_protector_id')
@@ -480,22 +539,25 @@ def upgrade() -> None:
     op.create_index(op.f('ix_surge_protector_surge_protector_id'), 'surge_protector', ['surge_protector_id'], unique=False)
     op.create_table('tablet',
     sa.Column('tablet_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('hard_disk_capacity', sa.String(length=255), nullable=True),
-    sa.Column('memory_capacity', sa.String(length=255), nullable=True),
+    sa.Column('hard_disk_capacity_id', sa.Integer(), nullable=True),
+    sa.Column('memory_capacity_id', sa.Integer(), nullable=True),
     sa.Column('warranty_start_date', sa.Date(), nullable=True),
     sa.Column('warranty_end_date', sa.Date(), nullable=True),
     sa.Column('device_size', sa.String(length=255), nullable=True),
-    sa.Column('operating_system', sa.String(length=255), nullable=True),
+    sa.Column('operating_system_id', sa.Integer(), nullable=True),
     sa.Column('imei_number', sa.String(length=255), nullable=True),
     sa.Column('version', sa.String(length=255), nullable=True),
     sa.Column('devices_id', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
+    sa.ForeignKeyConstraint(['hard_disk_capacity_id'], ['hard_disk_capacity.hard_disk_capacity_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['memory_capacity_id'], ['memory_capacity.memory_capacity_id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['operating_system_id'], ['operating_system.operating_system_id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('tablet_id')
     )
     op.create_index(op.f('ix_tablet_tablet_id'), 'tablet', ['tablet_id'], unique=False)
     op.create_table('ups',
     sa.Column('ups_id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('number_of_outlets', sa.Integer(), nullable=False),
+    sa.Column('number_of_outlets', sa.Integer(), nullable=True),
     sa.Column('devices_id', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['devices_id'], ['devices.devices_id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('ups_id')
@@ -549,6 +611,8 @@ def downgrade() -> None:
     op.drop_table('workbenches')
     op.drop_index(op.f('ix_clients_client_id'), table_name='clients')
     op.drop_table('clients')
+    op.drop_index(op.f('ix_unit_unit_id'), table_name='unit')
+    op.drop_table('unit')
     op.drop_index(op.f('ix_location_location_id'), table_name='location')
     op.drop_table('location')
     op.drop_index(op.f('ix_branch_branch_id'), table_name='branch')
@@ -563,18 +627,28 @@ def downgrade() -> None:
     op.drop_table('roles')
     op.drop_index(op.f('ix_raid_type_raid_type_id'), table_name='raid_type')
     op.drop_table('raid_type')
+    op.drop_index(op.f('ix_processor_type_processor_type_id'), table_name='processor_type')
+    op.drop_table('processor_type')
     op.drop_index(op.f('ix_printer_feature_feature_id'), table_name='printer_feature')
     op.drop_table('printer_feature')
     op.drop_index(op.f('ix_parish_parish_id'), table_name='parish')
     op.drop_table('parish')
+    op.drop_index(op.f('ix_operating_system_operating_system_id'), table_name='operating_system')
+    op.drop_table('operating_system')
     op.drop_index(op.f('ix_monitor_type_monitor_type_id'), table_name='monitor_type')
     op.drop_table('monitor_type')
     op.drop_index(op.f('ix_monitor_function_monitor_function_id'), table_name='monitor_function')
     op.drop_table('monitor_function')
+    op.drop_index(op.f('ix_microsoft_office_version_microsoft_office_version_id'), table_name='microsoft_office_version')
+    op.drop_table('microsoft_office_version')
+    op.drop_index(op.f('ix_memory_capacity_memory_capacity_id'), table_name='memory_capacity')
+    op.drop_table('memory_capacity')
     op.drop_index(op.f('ix_meeting_room_meeting_room_id'), table_name='meeting_room')
     op.drop_table('meeting_room')
     op.drop_index(op.f('ix_location_type_ltype_id'), table_name='location_type')
     op.drop_table('location_type')
+    op.drop_index(op.f('ix_hard_disk_capacity_hard_disk_capacity_id'), table_name='hard_disk_capacity')
+    op.drop_table('hard_disk_capacity')
     op.drop_index(op.f('ix_form_factor_form_factor_id'), table_name='form_factor')
     op.drop_table('form_factor')
     op.drop_index(op.f('ix_division_division_id'), table_name='division')
