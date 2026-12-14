@@ -3180,6 +3180,8 @@ def get_items_view(
     client_id: Optional[int] = None,
     verified: Optional[bool] = None,
     to_delete: Optional[bool] = None,
+    has_client: Optional[bool] = None,
+    is_bos: Optional[bool] = None,
     db: Session=Depends(get_db)
     ):
 
@@ -3231,6 +3233,17 @@ def get_items_view(
     if to_delete and to_delete == True:
         query = query.filter(Devices.pending_delete == True)
 
+    if has_client is not None:
+        if has_client:
+            query = query.filter(Devices.client_id.is_not(None))
+        else:
+            query = query.filter(Devices.client_id.is_(None))
+
+    if is_bos is not None:
+        if is_bos:
+            query = query.filter(Devices.bos_date.is_not(None))
+        else:
+            query = query.filter(Devices.bos_date.is_(None))
         
     # if filter == "Delivery Date":
     #     parsed_date = datetime.strptime(input, "%Y-%m-%d").date()
@@ -3691,7 +3704,7 @@ def get_item_sn_view(serial_number: str, category: str, db: Session=Depends(get_
             .add_columns(MonitorTypes, MonitorFunctions, Monitors)
             .outerjoin(Monitors, Devices.devices_id == Monitors.devices_id)
             .outerjoin(MonitorTypes, Monitors.monitor_type_id == MonitorTypes.monitor_type_id)
-            .outerjoin(MonitorFunctions, Monitors.monitor_function_id == MonitorFunctions.monitor_function_id)
+            # .outerjoin(MonitorFunctions, Monitors.monitor_function_id == MonitorFunctions.monitor_function_id)
         )
 
     result = (
@@ -3951,7 +3964,7 @@ def get_item_sn_view(serial_number: str, category: str, db: Session=Depends(get_
                 "manufactured_date": monitor.manufactured_date,
                 "monitor_size": monitor.monitor_size,
                 "monitor_type": monitor_types.monitor_type_description if monitor_types else None,
-                "monitor_function": monitor_functions.monitor_function_description if monitor_functions else None
+                # "monitor_function": monitor_functions.monitor_function_description if monitor_functions else None
             })
         
         return device_item
@@ -4047,14 +4060,57 @@ def get_client_view(current_user: user_dependency, name: Optional[str] = None, d
 
 
 @app.get('/get-client/')
-def get_client_view(current_user: user_dependency, firstname: str, lastname: str, db: Session=Depends(get_db)):
+def get_client_view(current_user: user_dependency, id:int, db: Session=Depends(get_db)):
 
-    isClient = db.query(Clients).filter(Clients.firstname == firstname, Clients.lastname == lastname).all()
+    client = (
+        db.query(
+            Clients,
+            Parishes.parish_name,
+            LocationTypes.ltype_name,
+            Locations.location_name,
+            Divisions.division_name,
+            Branches.branch_name,
+            Units.unit_name
+        )
+        .outerjoin(Parishes, Clients.parish_id == Parishes.parish_id)
+        .outerjoin(LocationTypes, Clients.ltype_id == LocationTypes.ltype_id)
+        .outerjoin(Locations, Clients.location_id == Locations.location_id)
+        .outerjoin(Divisions, Clients.division_id == Divisions.division_id)
+        .outerjoin(Branches, Clients.branch_id == Branches.branch_id)
+        .outerjoin(Units, Clients.unit_id == Units.unit_id)
+        .filter(Clients.client_id == id)
+        .first()
+    )
 
-    if isClient:
-        return True
-    else:
-        return False
+    if client is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Client not found"
+        )
+
+    (client_data, parish_name, ltype_name, location_name, division_name, branch_name, unit_name) = client
+
+    client_dict = {
+        "client_id": client_data.client_id,
+        "firstname": client_data.firstname,
+        "lastname": client_data.lastname,
+        "email": client_data.email,
+        "phone_number": client_data.phone_number,
+        "position": client_data.position,
+        "date_created": client_data.date_created,
+        "last_updated": client_data.last_updated,
+        
+        "parish_name": parish_name,
+        "ltype_name": ltype_name,
+        "location_name": location_name,
+        "division_name": division_name,
+        "branch_name": branch_name,
+        "unit_name": unit_name
+    }
+
+    return client_dict
+
+    
 
 @app.get('/get-client-by-email/')
 def get_client_by_email_view(
