@@ -6,8 +6,8 @@ from sqlalchemy.orm import sessionmaker, relationship
 from sqlalchemy import create_engine, Column, Integer, String, Text, Boolean, Float, DateTime, Date, Enum, ForeignKey, text
 from sqlalchemy.sql import func
 from datetime import datetime, timedelta, timezone, date
-from pydantic import BaseModel
-from typing import List, Optional
+from pydantic import BaseModel, Field
+from typing import List, Optional, Annotated, Union, Literal
 from fastapi import Form
 
 load_dotenv()
@@ -557,6 +557,7 @@ class CreateClientRequest(BaseModel):
     location_id: Optional[int]
     division_id: Optional[int]
     branch_id: Optional[int]
+    unit_id: Optional[int]
 
 class Token(BaseModel):
     access_token: str
@@ -646,6 +647,8 @@ class DesktopRequest(DeviceRequest):
     form_factor_id: int | None = None
 
     pdf_reader: str | None = None
+
+
 
     
 
@@ -763,6 +766,38 @@ class MonitorRequest(DeviceRequest):
     monitor_size: str | None = None
     monitor_type_id: int | None = None
 
+
+class WorkbenchDesktopRequest(DesktopRequest):
+    category: Literal["Desktop"]
+
+
+class WorkbenchMouseKeyboardRequest(MouseKeyboardRequest):
+    category: Literal["Mouse", "Keyboard"]
+
+
+class WorkbenchMonitorRequest(MonitorRequest):
+    category: Literal["Monitor"]
+
+
+class WorkbenchUPSRequest(UPSRequest):
+    category: Literal["UPS"]
+
+WorkbenchDeviceRequest = Annotated[
+    Union[
+        WorkbenchDesktopRequest,
+        WorkbenchMouseKeyboardRequest,
+        WorkbenchMonitorRequest,
+        WorkbenchUPSRequest
+    ],
+    Field(discriminator="category")
+]
+
+class WorkbenchRequest(BaseModel):
+
+    devices: list[WorkbenchDeviceRequest] = Field(
+        min_length=1,
+        max_length=5
+    )
 
 
 class StatusCreate(BaseModel):

@@ -16,13 +16,15 @@ from fastapi import Depends, FastAPI, HTTPException, status, APIRouter, UploadFi
 from datetime import datetime, timedelta, timezone, date
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from enum import Enum
 from models import *
 from pathlib import Path
 from io import BytesIO
 from PIL import Image
 from fastapi.responses import FileResponse
+from services.device_service import create_device_record
+from zoneinfo import ZoneInfo
 
 load_dotenv()
 
@@ -1561,6 +1563,155 @@ def add_device_view(device: DeviceRequest, current_user: user_dependency, db: Se
         return device_section
 
 
+@app.post("/add-workbench-with-devices/", status_code=201)
+def add_workbench_with_devices(
+    payload: WorkbenchRequest,
+    current_user: user_dependency,
+    db: Session = Depends(get_db)
+):
+
+    # STEP 1: Retrieve the authenticated user's full name
+
+    firstname = (current_user.firstname or "").strip()
+    lastname = (current_user.lastname or "").strip()
+
+    if not firstname or not lastname:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Authenticated user's full name is unavailable."
+        )
+
+    added_by = f"{firstname} {lastname}"
+
+
+    # STEP 2: Retrieve the categories being submitted
+
+    categories = [
+        device.category
+        for device in payload.devices
+    ]
+
+
+    # Ensure exactly one desktop is present
+
+    if categories.count("Desktop") != 1:
+
+        raise HTTPException(
+            status_code=400,
+            detail="A workbench must contain exactly one desktop."
+        )
+
+
+    # Prevent duplicate categories
+
+    if len(categories) != len(set(categories)):
+
+        raise HTTPException(
+            status_code=400,
+            detail="Duplicate device categories are not allowed."
+        )
+
+
+    try:
+
+        # STEP 3: Create the workbench
+
+        new_workbench = Workbenches(
+
+            date_created=datetime.now(
+                ZoneInfo("America/Jamaica")
+            ).date(),
+
+            added_by=added_by
+
+        )
+
+        db.add(new_workbench)
+
+        db.flush()
+
+        workbench_id = new_workbench.workbench_id
+
+
+        # STEP 4: Create all selected devices
+
+        created_devices = []
+
+        for device in payload.devices:
+
+            new_device = create_device_record(
+
+                db=db,
+
+                device_data=device,
+
+                added_by=added_by,
+
+                workbench_id=workbench_id
+
+            )
+
+            created_devices.append({
+
+                "devices_id": new_device.devices_id,
+
+                "category": new_device.category,
+
+                "serial_number": new_device.serial_number
+
+            })
+
+
+        # STEP 5: Commit all database records together
+
+        db.commit()
+
+
+        # STEP 6: Return the result
+
+        return {
+
+            "message": "Workbench created successfully.",
+
+            "workbench_id": workbench_id,
+
+            "devices": created_devices
+
+        }
+
+
+    except HTTPException:
+
+        db.rollback()
+
+        raise
+
+
+    except IntegrityError as error:
+
+        db.rollback()
+
+        print("Database integrity error:", error)
+
+        raise HTTPException(
+            status_code=409,
+            detail="A database constraint was violated. "
+                   "Check for duplicate serial numbers or invalid IDs."
+        )
+
+
+    except Exception as error:
+
+        db.rollback()
+
+        print("Error creating workbench:", error)
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to create workbench."
+        )
+
 @app.post('/add-laptop/')
 def add_laptop_view(laptop: LaptopRequest, current_user: user_dependency, db: Session=Depends(get_db)):
     try:
@@ -2691,6 +2842,7 @@ async def add_client_view(client_model: CreateClientRequest, current_user: user_
                 location_id = client_model.location_id,
                 division_id = client_model.division_id,
                 branch_id = client_model.branch_id,
+                unit_id = client_model.unit_id,
                 date_created = date.today(),
                 added_by = current_user.firstname + " " + current_user.lastname,
         )
@@ -4099,6 +4251,13 @@ def get_client_view(current_user: user_dependency, id:int, db: Session=Depends(g
         "position": client_data.position,
         "date_created": client_data.date_created,
         "last_updated": client_data.last_updated,
+
+        "parish_id": client_data.parish_id,
+        "ltype_id": client_data.ltype_id,
+        "location_id": client_data.location_id,
+        "division_id": client_data.division_id,
+        "branch_id": client_data.branch_id,
+        "unit_id": client_data.unit_id,
         
         "parish_name": parish_name,
         "ltype_name": ltype_name,
